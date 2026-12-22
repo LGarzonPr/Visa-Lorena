@@ -617,6 +617,32 @@
         .replace(/"/g, '&quot;');
     }
 
+    function normalizeWhatsAppPhone(phone) {
+      const digits = String(phone || '').replace(/\D+/g, '');
+      return digits.length >= 8 ? digits : '';
+    }
+
+    function buildWhatsAppUrl(c) {
+      const digits = normalizeWhatsAppPhone(c.phone);
+      if (!digits) return '';
+
+      const name = c.household || 'cliente';
+      const dateText = formatDateEs(c.appointmentDate);
+      let msg = `Hola ${name}, te escribo de Visa Lorena sobre tu trámite de ${c.country} (${c.visaType}).`;
+
+      if (c.status === 'advance') {
+        msg = `Hola ${name}, te escribo de Visa Lorena: hay posibilidad de adelantar tu cita de ${c.country} (actual: ${dateText}). ¿Te confirmo detalles?`;
+      } else if (c.status === 'urgent') {
+        msg = `Hola ${name}, te escribo de Visa Lorena con carácter prioritario sobre tu expediente DS-160 y cita de ${c.country} (${dateText}).`;
+      } else if (c.status === 'approved') {
+        msg = `Hola ${name}, ¡felicidades! De parte de Visa Lorena te compartimos los siguientes pasos tras la aprobación de tu visa de ${c.country}.`;
+      } else if (c.status === 'process') {
+        msg = `Hola ${name}, te escribo de Visa Lorena para hacer seguimiento a tu trámite de ${c.country} (cita: ${dateText}).`;
+      }
+
+      return `https://wa.me/${digits}?text=${encodeURIComponent(msg)}`;
+    }
+
     function loadClients() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
@@ -888,6 +914,7 @@
         const sem = getSemaphore(c);
         const isProspect = c.contactType === 'prospecto';
         const dsCompleted = c.ds160Status === 'enviado' ? totalMembers : Math.min(c.ds160Completed || 0, totalMembers);
+        const waUrl = buildWhatsAppUrl(c);
 
         const socialLabel = c.socialNetwork
           ? `${escapeHtml(c.socialNetwork)}${c.socialHandle ? ` (${escapeHtml(c.socialHandle)})` : ''}`
@@ -896,6 +923,18 @@
         const referralLabel = c.referralApplies === 'si_aplica'
           ? `Referido por: ${escapeHtml(c.referralWho || 'Sí aplica')}`
           : 'Referido: No aplica';
+
+        const waButtonHtml = waUrl
+          ? `<a href="${waUrl}" target="_blank" rel="noopener noreferrer" title="Abrir chat en WhatsApp"
+              class="px-2.5 h-9 rounded-xl bg-tealStatus/20 hover:bg-tealStatus/35 border border-tealStatus/45 text-cream text-xs font-medium flex items-center gap-1.5 transition cursor-pointer shrink-0">
+              <span>💬</span>
+              <span class="hidden sm:inline">WhatsApp</span>
+            </a>`
+          : `<button type="button" disabled title="Sin teléfono válido"
+              class="px-2.5 h-9 rounded-xl bg-navy/40 border border-cream/10 text-mutedText/50 text-xs font-medium flex items-center gap-1.5 cursor-not-allowed shrink-0">
+              <span>💬</span>
+              <span class="hidden sm:inline">WhatsApp</span>
+            </button>`;
 
         return `
         <article class="bg-slateCard hover:bg-slateElevated/90 border border-cream/10 rounded-card p-4 sm:p-5 transition flex flex-col lg:flex-row lg:items-center justify-between gap-4">
@@ -953,6 +992,8 @@
                 <span>😡</span><span class="hidden sm:inline">Negado</span>
               </button>
             </div>
+
+            ${waButtonHtml}
 
             <button onclick="editClient('${c.id}')" title="Editar cliente"
               class="px-2.5 h-9 rounded-xl bg-navy/80 hover:bg-slateElevated border border-cream/15 text-cream text-xs font-medium flex items-center gap-1.5 transition cursor-pointer shrink-0">
