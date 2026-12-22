@@ -362,11 +362,11 @@
 
   </main>
 
-  <!-- Modal: + Nuevo Cliente -->
+  <!-- Modal: Nuevo / Editar Cliente -->
   <div id="clientModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
     <div class="bg-slateCard border border-cream/15 rounded-card w-full max-w-lg max-h-[92vh] overflow-y-auto shadow-2xl">
       <div class="sticky top-0 bg-slateCard border-b border-cream/10 px-6 py-4 flex items-center justify-between rounded-t-card z-10">
-        <h3 class="text-lg font-semibold text-cream">Registrar Nuevo Cliente / Familia</h3>
+        <h3 id="modalTitle" class="text-lg font-semibold text-cream">Registrar Nuevo Cliente / Familia</h3>
         <button id="closeModalBtn" class="text-mutedText hover:text-cream p-1.5 rounded-lg transition cursor-pointer">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
@@ -375,13 +375,14 @@
       </div>
 
       <form id="clientForm" class="p-6 space-y-4">
+        <input type="hidden" id="fEditId" value="" />
+
         <div>
           <label class="block text-xs font-medium text-mutedText mb-1.5">Nombre del Titular o Familia *</label>
           <input required id="fHousehold" type="text" placeholder="Ej. Familia Morales"
             class="w-full bg-navy border border-cream/15 rounded-xl px-3.5 py-2.5 text-sm text-cream focus:outline-none focus:ring-2 focus:ring-tealStatus">
         </div>
 
-        <!-- Contacto, Ciudad y Redes Sociales -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label class="block text-xs font-medium text-mutedText mb-1.5">Número de Teléfono *</label>
@@ -536,7 +537,7 @@
           <button type="button" id="cancelModalBtn" class="px-4 py-2.5 rounded-xl text-sm text-mutedText hover:text-cream transition cursor-pointer">
             Cancelar
           </button>
-          <button type="submit" class="bg-cream hover:bg-amberStatus text-navy font-semibold text-sm px-5 py-2.5 rounded-xl shadow-lg transition cursor-pointer">
+          <button id="submitModalBtn" type="submit" class="bg-cream hover:bg-amberStatus text-navy font-semibold text-sm px-5 py-2.5 rounded-xl shadow-lg transition cursor-pointer">
             Guardar Cliente
           </button>
         </div>
@@ -829,6 +830,45 @@
       showToast('Registro eliminado', '🗑️');
     };
 
+    window.editClient = function(id) {
+      const c = clients.find(item => item.id === id);
+      if (!c) return;
+
+      document.getElementById('fEditId').value = c.id;
+      document.getElementById('modalTitle').textContent = `Editar Cliente · ${c.household}`;
+      document.getElementById('submitModalBtn').textContent = 'Guardar Cambios';
+
+      document.getElementById('fHousehold').value = c.household || '';
+      document.getElementById('fPhone').value = c.phone || '';
+      document.getElementById('fCity').value = c.city || '';
+      document.getElementById('fEmail').value = c.email || '';
+      document.getElementById('fSocialNetwork').value = c.socialNetwork === 'Facebook' ? 'Facebook' : 'Instagram';
+      document.getElementById('fSocialHandle').value = c.socialHandle || '';
+
+      const referralApplies = c.referralApplies === 'si_aplica' ? 'si_aplica' : 'no_aplica';
+      referralAppliesSelect.value = referralApplies;
+      syncReferralField();
+      if (referralApplies === 'si_aplica') {
+        referralWhoInput.value = c.referralWho || '';
+      }
+
+      document.getElementById('fCountry').value = c.country || 'EE. UU.';
+      document.getElementById('fVisaType').value = c.visaType || 'B1/B2 Turismo';
+      document.getElementById('fContactType').value = c.contactType || 'cliente_activo';
+      document.getElementById('fAdults').value = c.adults || 1;
+      document.getElementById('fMinors').value = c.minors || 0;
+      document.getElementById('fDs160Code').value = c.ds160Code || '';
+      document.getElementById('fDs160Status').value = c.ds160Status || 'enviado';
+      document.getElementById('fAppointmentDate').value = c.appointmentDate || new Date().toISOString().split('T')[0];
+      document.getElementById('fMrvPaid').checked = Boolean(c.mrvPaid);
+
+      const statusRadio = document.querySelector(`input[name="fStatus"][value="${c.status || 'process'}"]`);
+      if (statusRadio) statusRadio.checked = true;
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    };
+
     function renderAgenda() {
       const container = document.getElementById('householdsList');
       const list = getFilteredClients();
@@ -913,6 +953,15 @@
                 <span>😡</span><span class="hidden sm:inline">Negado</span>
               </button>
             </div>
+
+            <button onclick="editClient('${c.id}')" title="Editar cliente"
+              class="px-2.5 h-9 rounded-xl bg-navy/80 hover:bg-slateElevated border border-cream/15 text-cream text-xs font-medium flex items-center gap-1.5 transition cursor-pointer shrink-0">
+              <svg class="w-3.5 h-3.5 text-amberStatus" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+              </svg>
+              <span>Editar</span>
+            </button>
+
             <button onclick="deleteClient('${c.id}')" title="Eliminar"
               class="p-2 text-mutedText hover:text-[#f09b96] rounded-xl hover:bg-terracotta/15 transition cursor-pointer shrink-0">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1046,7 +1095,6 @@
 
     document.getElementById('searchInput').addEventListener('input', renderAgenda);
 
-    // Toggle referral input
     const referralAppliesSelect = document.getElementById('fReferralApplies');
     const referralWhoWrap = document.getElementById('referralWhoWrap');
     const referralWhoInput = document.getElementById('fReferralWho');
@@ -1061,6 +1109,13 @@
 
     const modal = document.getElementById('clientModal');
     const openModal = () => {
+      document.getElementById('clientForm').reset();
+      document.getElementById('fEditId').value = '';
+      document.getElementById('modalTitle').textContent = 'Registrar Nuevo Cliente / Familia';
+      document.getElementById('submitModalBtn').textContent = 'Guardar Cliente';
+      document.getElementById('fVisaType').value = 'B1/B2 Turismo';
+      document.getElementById('fAdults').value = 1;
+      document.getElementById('fMinors').value = 0;
       document.getElementById('fAppointmentDate').value = new Date().toISOString().split('T')[0];
       syncReferralField();
       modal.classList.remove('hidden');
@@ -1078,14 +1133,14 @@
 
     document.getElementById('clientForm').addEventListener('submit', (e) => {
       e.preventDefault();
+      const editId = document.getElementById('fEditId').value.trim();
       const status = document.querySelector('input[name="fStatus"]:checked').value;
       const dsStatus = document.getElementById('fDs160Status').value;
       const adults = parseInt(document.getElementById('fAdults').value, 10) || 1;
       const minors = parseInt(document.getElementById('fMinors').value, 10) || 0;
       const referralApplies = referralAppliesSelect.value;
 
-      const newClient = {
-        id: 'h_' + Date.now(),
+      const payload = {
         household: document.getElementById('fHousehold').value.trim(),
         phone: document.getElementById('fPhone').value.trim(),
         city: document.getElementById('fCity').value.trim(),
@@ -1107,13 +1162,23 @@
         status
       };
 
-      clients.unshift(newClient);
+      if (editId) {
+        const idx = clients.findIndex(item => item.id === editId);
+        if (idx !== -1) {
+          clients[idx] = { ...clients[idx], ...payload };
+          saveClients();
+          closeModal();
+          renderAll();
+          showToast(`Cambios guardados en "${payload.household}"`, '✏️');
+          return;
+        }
+      }
+
+      clients.unshift({ id: 'h_' + Date.now(), ...payload });
       saveClients();
-      e.target.reset();
-      syncReferralField();
       closeModal();
       renderAll();
-      showToast(`Cliente "${newClient.household}" guardado`, '✅');
+      showToast(`Cliente "${payload.household}" guardado`, '✅');
     });
 
     loadClients();
