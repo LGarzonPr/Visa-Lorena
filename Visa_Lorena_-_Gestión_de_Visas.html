@@ -1,0 +1,1146 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Visa Lorena — Gestión Minimalista de Visas</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            navy: '#19222E',
+            slateCard: '#2C3545',
+            slateElevated: '#364152',
+            cream: '#EFE7C5',
+            mutedText: '#B5C1C9',
+            tealStatus: '#739398',
+            amberStatus: '#E6D690',
+            amberStrong: '#DC9D00',
+            terracotta: '#B5221B',
+            urgentOrange: '#E07A5F',
+            advanceBlue: '#5B8FB9',
+          },
+          borderRadius: {
+            'card': '20px',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #19222E;
+      color: #EFE7C5;
+      font-family: 'Inter', sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #19222E;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #364152;
+      border-radius: 9999px;
+    }
+    .donut-segment {
+      transition: stroke-dasharray 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+                  stroke-dashoffset 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .fade-in {
+      animation: fadeIn 0.25s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    /* Hide scrollbar for horizontal month pills on mobile */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Toast / Message Box (Never use alert/confirm) -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2 bg-slateElevated border border-cream/20 text-cream px-4 py-3 rounded-2xl shadow-2xl text-sm font-medium transition-all">
+    <span id="toastIcon">✨</span>
+    <span id="toastMessage">Acción completada</span>
+  </div>
+
+  <!-- Header -->
+  <header class="sticky top-0 z-30 bg-navy/90 backdrop-blur-md border-b border-cream/10">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-4">
+      <!-- Brand -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-2xl bg-slateCard border border-cream/15 flex items-center justify-center shadow-inner">
+          <!-- Minimal Passport/Globe SVG -->
+          <svg class="w-5 h-5 text-cream" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"></circle>
+            <path d="M3.6 9h16.8"></path>
+            <path d="M3.6 15h16.8"></path>
+            <path d="M12 3a14 14 0 0 1 0 18"></path>
+            <path d="M12 3a14 14 0 0 0 0 18"></path>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-xl sm:text-2xl font-semibold tracking-tight text-cream leading-none">Visa Lorena</h1>
+          <p class="text-xs text-mutedText mt-0.5">Gestión de Visas EE. UU. & Canadá</p>
+        </div>
+      </div>
+
+      <!-- Controls -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <div class="relative">
+          <select id="headerMonthSelect" aria-label="Seleccionar mes"
+            class="appearance-none bg-slateCard hover:bg-slateElevated border border-cream/15 text-cream text-xs sm:text-sm font-medium rounded-xl pl-3 pr-8 py-2.5 focus:outline-none focus:ring-2 focus:ring-tealStatus cursor-pointer transition">
+            <option value="ALL">Todo el año</option>
+          </select>
+          <svg class="w-4 h-4 text-mutedText pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+          </svg>
+        </div>
+        <button id="openModalBtn"
+          class="bg-cream hover:bg-amberStatus text-navy font-semibold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-lg shadow-black/20 flex items-center gap-1.5 transition active:scale-95 cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M5 12h14"/>
+          </svg>
+          <span>Nuevo Cliente</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+    <!-- Day 23 Reminder Banner -->
+    <div id="reminderBanner" class="bg-slateCard/90 border border-amberStatus/30 rounded-card px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-8 h-8 rounded-xl bg-amberStrong/20 text-amberStatus flex items-center justify-center shrink-0 text-sm">
+          📅
+        </div>
+        <p class="text-xs sm:text-sm text-cream/90 leading-snug">
+          <span class="font-semibold text-cream">Recordatorio día 23:</span>
+          Revisa los clientes y expedientes DS-160 que se presentan el próximo mes para confirmar citas a tiempo.
+        </p>
+      </div>
+      <button onclick="document.getElementById('reminderBanner').classList.add('hidden')"
+        class="text-mutedText hover:text-cream p-1.5 rounded-lg transition cursor-pointer shrink-0" title="Ocultar aviso">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Hero Summary Card (Expenses OK Donut Chart Aesthetic) -->
+    <section class="bg-slateCard border border-cream/10 rounded-card p-6 sm:p-8 shadow-xl shadow-black/20">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+
+        <!-- Centered Interactive Donut Chart -->
+        <div class="lg:col-span-5 flex flex-col items-center justify-center">
+          <div class="relative w-56 h-56 sm:w-64 sm:h-64 flex items-center justify-center">
+            <svg id="donutChart" viewBox="0 0 200 200" class="w-full h-full -rotate-90 transform">
+              <!-- Track Ring -->
+              <circle cx="100" cy="100" r="78" fill="none" stroke="#19222E" stroke-width="22" />
+              <!-- Approved Segment (#739398) -->
+              <circle id="segApproved" class="donut-segment" cx="100" cy="100" r="78" fill="none"
+                stroke="#739398" stroke-width="22" stroke-linecap="butt" stroke-dasharray="0 490.09" stroke-dashoffset="0" />
+              <!-- In Process Segment (#E6D690) -->
+              <circle id="segProcess" class="donut-segment" cx="100" cy="100" r="78" fill="none"
+                stroke="#E6D690" stroke-width="22" stroke-linecap="butt" stroke-dasharray="0 490.09" stroke-dashoffset="0" />
+              <!-- Adelanto Segment (#5B8FB9) -->
+              <circle id="segAdvance" class="donut-segment" cx="100" cy="100" r="78" fill="none"
+                stroke="#5B8FB9" stroke-width="22" stroke-linecap="butt" stroke-dasharray="0 490.09" stroke-dashoffset="0" />
+              <!-- Urgent Segment (#E07A5F) -->
+              <circle id="segUrgent" class="donut-segment" cx="100" cy="100" r="78" fill="none"
+                stroke="#E07A5F" stroke-width="22" stroke-linecap="butt" stroke-dasharray="0 490.09" stroke-dashoffset="0" />
+              <!-- Denied Segment (#B5221B) -->
+              <circle id="segDenied" class="donut-segment" cx="100" cy="100" r="78" fill="none"
+                stroke="#B5221B" stroke-width="22" stroke-linecap="butt" stroke-dasharray="0 490.09" stroke-dashoffset="0" />
+            </svg>
+            <!-- Center Ring Readout -->
+            <div class="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
+              <span id="donutScopeLabel" class="text-[11px] uppercase tracking-wider text-mutedText font-medium">Total Activo</span>
+              <span id="donutTotalCount" class="text-4xl sm:text-5xl font-bold text-cream tracking-tight leading-none my-1">0</span>
+              <span id="donutTotalSub" class="text-xs text-mutedText">familias / casos</span>
+            </div>
+          </div>
+          <!-- Donut Percentage Pills -->
+          <div class="flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 mt-4 text-xs text-mutedText">
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-tealStatus inline-block"></span><span id="pctApproved">0%</span> Aprob.</span>
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amberStatus inline-block"></span><span id="pctProcess">0%</span> Proceso</span>
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-advanceBlue inline-block"></span><span id="pctAdvance">0%</span> Adelanto</span>
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-urgentOrange inline-block"></span><span id="pctUrgent">0%</span> Urgente</span>
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-terracotta inline-block"></span><span id="pctDenied">0%</span> Negado</span>
+          </div>
+        </div>
+
+        <!-- Compact KPI Cards Grid -->
+        <div class="lg:col-span-7 grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
+          <!-- KPI 1: Aprobados -->
+          <div class="bg-slateElevated/80 border border-tealStatus/30 rounded-card p-4 sm:p-5 flex flex-col justify-between transition hover:border-tealStatus/60">
+            <div class="flex items-center justify-between">
+              <span class="text-xs sm:text-sm font-medium text-mutedText">Aprobados</span>
+              <span class="text-lg sm:text-xl" aria-hidden="true">😊</span>
+            </div>
+            <div class="mt-3">
+              <p id="kpiApproved" class="text-3xl sm:text-4xl font-bold text-cream leading-none">0</p>
+              <p class="text-[11px] text-tealStatus mt-1.5 font-medium">Visas aprobadas</p>
+            </div>
+          </div>
+
+          <!-- KPI 2: En proceso -->
+          <div class="bg-slateElevated/80 border border-amberStatus/30 rounded-card p-4 sm:p-5 flex flex-col justify-between transition hover:border-amberStatus/60">
+            <div class="flex items-center justify-between">
+              <span class="text-xs sm:text-sm font-medium text-mutedText">En proceso</span>
+              <span class="text-lg sm:text-xl" aria-hidden="true">😪</span>
+            </div>
+            <div class="mt-3">
+              <p id="kpiProcess" class="text-3xl sm:text-4xl font-bold text-cream leading-none">0</p>
+              <p class="text-[11px] text-amberStatus mt-1.5 font-medium">Espera / seguimiento</p>
+            </div>
+          </div>
+
+          <!-- KPI 3: Adelanto -->
+          <div class="bg-slateElevated/80 border border-advanceBlue/35 rounded-card p-4 sm:p-5 flex flex-col justify-between transition hover:border-advanceBlue/70">
+            <div class="flex items-center justify-between">
+              <span class="text-xs sm:text-sm font-medium text-mutedText">Adelanto</span>
+              <span class="text-lg sm:text-xl" aria-hidden="true">⏩</span>
+            </div>
+            <div class="mt-3">
+              <p id="kpiAdvance" class="text-3xl sm:text-4xl font-bold text-cream leading-none">0</p>
+              <p class="text-[11px] text-[#8ab7dc] mt-1.5 font-medium">Reprogramar cita</p>
+            </div>
+          </div>
+
+          <!-- KPI 4: Urgentes -->
+          <div class="bg-slateElevated/80 border border-urgentOrange/40 rounded-card p-4 sm:p-5 flex flex-col justify-between transition hover:border-urgentOrange/70">
+            <div class="flex items-center justify-between">
+              <span class="text-xs sm:text-sm font-medium text-mutedText">Urgentes</span>
+              <span class="text-lg sm:text-xl" aria-hidden="true">🚨</span>
+            </div>
+            <div class="mt-3">
+              <p id="kpiUrgent" class="text-3xl sm:text-4xl font-bold text-cream leading-none">0</p>
+              <p class="text-[11px] text-[#f0a591] mt-1.5 font-medium">Atención prioritaria</p>
+            </div>
+          </div>
+
+          <!-- KPI 5: Negados -->
+          <div class="bg-slateElevated/80 border border-terracotta/40 rounded-card p-4 sm:p-5 flex flex-col justify-between transition hover:border-terracotta/70">
+            <div class="flex items-center justify-between">
+              <span class="text-xs sm:text-sm font-medium text-mutedText">Negados</span>
+              <span class="text-lg sm:text-xl" aria-hidden="true">😡</span>
+            </div>
+            <div class="mt-3">
+              <p id="kpiDenied" class="text-3xl sm:text-4xl font-bold text-cream leading-none">0</p>
+              <p class="text-[11px] text-[#e07670] mt-1.5 font-medium">Visas negadas</p>
+            </div>
+          </div>
+
+          <!-- KPI 6: Total Personas -->
+          <div class="bg-slateElevated/80 border border-cream/15 rounded-card p-4 sm:p-5 flex flex-col justify-between transition hover:border-cream/35">
+            <div class="flex items-center justify-between">
+              <span class="text-xs sm:text-sm font-medium text-mutedText">Total Personas</span>
+              <span class="text-lg sm:text-xl" aria-hidden="true">👨‍👩‍👧‍👦</span>
+            </div>
+            <div class="mt-3">
+              <p id="kpiTotalPeople" class="text-3xl sm:text-4xl font-bold text-cream leading-none">0</p>
+              <p id="kpiPeopleBreakdown" class="text-[11px] text-mutedText mt-1.5 font-medium">0 adultos · 0 menores</p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Navigation Tabs -->
+    <div class="flex items-center gap-2 bg-slateCard border border-cream/10 p-1.5 rounded-2xl w-full sm:w-fit overflow-x-auto no-scrollbar">
+      <button data-tab="agenda" class="tab-btn whitespace-nowrap px-4 py-2 rounded-xl text-xs sm:text-sm font-medium transition cursor-pointer bg-cream text-navy shadow">
+        Agenda y Clientes
+      </button>
+      <button data-tab="mensual" class="tab-btn whitespace-nowrap px-4 py-2 rounded-xl text-xs sm:text-sm font-medium transition cursor-pointer text-mutedText hover:text-cream">
+        Reporte Mensual
+      </button>
+      <button data-tab="anual" class="tab-btn whitespace-nowrap px-4 py-2 rounded-xl text-xs sm:text-sm font-medium transition cursor-pointer text-mutedText hover:text-cream">
+        Balance Anual
+      </button>
+    </div>
+
+    <!-- VIEW 1: Agenda y Clientes -->
+    <section id="view-agenda" class="space-y-4 fade-in">
+      <!-- Month Filter Pills + Search -->
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div id="monthPills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
+          <!-- Injected by JS -->
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <div class="relative w-full md:w-56">
+            <svg class="w-4 h-4 text-mutedText absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/>
+            </svg>
+            <input id="searchInput" type="text" placeholder="Buscar familia o DS-160..."
+              class="w-full bg-slateCard border border-cream/15 rounded-xl pl-9 pr-3 py-2 text-xs sm:text-sm text-cream placeholder:text-mutedText/70 focus:outline-none focus:ring-2 focus:ring-tealStatus">
+          </div>
+        </div>
+      </div>
+
+      <!-- Households List Container -->
+      <div id="householdsList" class="space-y-3">
+        <!-- Injected by JS -->
+      </div>
+    </section>
+
+    <!-- VIEW 2: Reporte Mensual -->
+    <section id="view-mensual" class="hidden space-y-4 fade-in">
+      <div class="bg-slateCard border border-cream/10 rounded-card overflow-hidden shadow-xl shadow-black/20">
+        <div class="px-6 py-4 border-b border-cream/10 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base sm:text-lg font-semibold text-cream">Reporte Mensual Cronológico</h2>
+            <p class="text-xs text-mutedText">Resumen agrupado por mes con tasa de aprobación automática</p>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="text-[11px] uppercase tracking-wider text-mutedText border-b border-cream/10 bg-navy/40">
+                <th class="py-3.5 px-5 font-medium">Mes</th>
+                <th class="py-3.5 px-4 font-medium text-center">Familias</th>
+                <th class="py-3.5 px-4 font-medium text-center">Personas</th>
+                <th class="py-3.5 px-4 font-medium text-center">😊 Aprobadas</th>
+                <th class="py-3.5 px-4 font-medium text-center">😪 En proceso</th>
+                <th class="py-3.5 px-4 font-medium text-center">⏩ Adelanto</th>
+                <th class="py-3.5 px-4 font-medium text-center">🚨 Urgentes</th>
+                <th class="py-3.5 px-4 font-medium text-center">😡 Negadas</th>
+                <th class="py-3.5 px-5 font-medium text-right">Tasa Aprobación</th>
+              </tr>
+            </thead>
+            <tbody id="monthlyReportBody" class="divide-y divide-cream/10 text-sm">
+              <!-- Injected by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: Balance Anual -->
+    <section id="view-anual" class="hidden space-y-5 fade-in">
+      <!-- Annual Consolidated KPIs -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div class="bg-slateCard border border-cream/10 rounded-card p-5">
+          <p class="text-xs text-mutedText font-medium">Familias Atendidas</p>
+          <p id="annualFamilies" class="text-3xl font-bold text-cream mt-2">0</p>
+          <p class="text-[11px] text-mutedText mt-1">Consolidado 12 meses</p>
+        </div>
+        <div class="bg-slateCard border border-cream/10 rounded-card p-5">
+          <p class="text-xs text-mutedText font-medium">Total Personas</p>
+          <p id="annualPeople" class="text-3xl font-bold text-cream mt-2">0</p>
+          <p class="text-[11px] text-mutedText mt-1">Adultos + Menores</p>
+        </div>
+        <div class="bg-slateCard border border-tealStatus/30 rounded-card p-5">
+          <p class="text-xs text-mutedText font-medium">Efectividad Anual</p>
+          <p id="annualEffectiveness" class="text-3xl font-bold text-tealStatus mt-2">0%</p>
+          <p class="text-[11px] text-mutedText mt-1">Aprobadas / Resueltas</p>
+        </div>
+        <div class="bg-slateCard border border-cream/10 rounded-card p-5">
+          <p class="text-xs text-mutedText font-medium">Desglose Anual</p>
+          <div class="flex flex-wrap items-center gap-x-3 gap-y-1.5 mt-2.5 text-xs sm:text-sm font-semibold text-cream">
+            <span title="Aprobadas">😊 <span id="annualApproved">0</span></span>
+            <span title="En proceso">😪 <span id="annualProcess">0</span></span>
+            <span title="Adelanto">⏩ <span id="annualAdvance">0</span></span>
+            <span title="Urgentes">🚨 <span id="annualUrgent">0</span></span>
+            <span title="Negadas">😡 <span id="annualDenied">0</span></span>
+          </div>
+          <p class="text-[11px] text-mutedText mt-1.5">Total anual acumulado</p>
+        </div>
+      </div>
+
+      <!-- Annual Monthly Bar Chart (SVG) -->
+      <div class="bg-slateCard border border-cream/10 rounded-card p-6 shadow-xl shadow-black/20">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-6">
+          <div>
+            <h2 class="text-base sm:text-lg font-semibold text-cream">Distribución Mensual del Año</h2>
+            <p class="text-xs text-mutedText">Comparativa de casos aprobados, en proceso, adelanto, urgentes y negados por mes</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-3 text-xs text-mutedText">
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-tealStatus"></span>Aprobadas</span>
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-amberStatus"></span>En proceso</span>
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-advanceBlue"></span>Adelanto</span>
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-urgentOrange"></span>Urgentes</span>
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-terracotta"></span>Negadas</span>
+          </div>
+        </div>
+        <div id="annualBarChart" class="w-full overflow-x-auto pb-2">
+          <!-- Injected by JS -->
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Modal: + Nuevo Cliente -->
+  <div id="clientModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+    <div class="bg-slateCard border border-cream/15 rounded-card w-full max-w-lg max-h-[92vh] overflow-y-auto shadow-2xl">
+      <div class="sticky top-0 bg-slateCard border-b border-cream/10 px-6 py-4 flex items-center justify-between rounded-t-card">
+        <h3 class="text-lg font-semibold text-cream">Registrar Nuevo Cliente / Familia</h3>
+        <button id="closeModalBtn" class="text-mutedText hover:text-cream p-1.5 rounded-lg transition cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <form id="clientForm" class="p-6 space-y-4">
+        <div>
+          <label class="block text-xs font-medium text-mutedText mb-1.5">Nombre del Titular o Familia *</label>
+          <input required id="fHousehold" type="text" placeholder="Ej. Familia Morales"
+            class="w-full bg-navy border border-cream/15 rounded-xl px-3.5 py-2.5 text-sm text-cream focus:outline-none focus:ring-2 focus:ring-tealStatus">
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-medium text-mutedText mb-1.5">País Destino *</label>
+            <select id="fCountry" class="w-full bg-navy border border-cream/15 rounded-xl px-3.5 py-2.5 text-sm text-cream focus:outline-none focus:ring-2 focus:ring-tealStatus">
+              <option value="EE. UU.">EE. UU.</option>
+              <option value="Canadá">Canadá</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-mutedText mb-1.5">Tipo de Visa *</label>
+            <input required id="fVisaType" type="text" value="B1/B2 Turismo" placeholder="Ej. B1/B2 Turismo"
+              class="w-full bg-navy border border-cream/15 rounded-xl px-3.5 py-2.5 text-sm text-cream focus:outline-none focus:ring-2 focus:ring-tealStatus">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label class="block text-xs font-medium text-mutedText mb-1.5">Tipo de Contacto</label>
+            <select id="fContactType" class="w-full bg-navy border border-cream/15 rounded-xl px-3 py-2.5 text-sm text-cream focus:outline-none focus:ring-2 focus:ring-tealStatus">
+              <option value="cliente_activo">Cliente Activo</option>
+              <option value="prospecto">Prospecto</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-mutedText mb-1.5">Adultos</label>
+            <input required id="fAdults" type="number" min="1" value="1"
+              class="w-full bg-navy border border-cream/15 rounded-xl px-3 py-2.5 text-sm text-cream focus:outline-none focus:ring-2 focus:ring-tealStatus">
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-mutedText mb-1.5">Menores</label>
+            <input required id="fMinors" type="number" min="0" value="0"
+              class="w-full bg-navy border border-cream/15 rounded-xl px-3 py-2.5 text-sm text-cream focus:outline-none focus:ring-2 focus:ring-tealStatus">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-medium text-mutedText mb-1.5">Código DS-160 (AA...)</label>
+            <input id="fDs160Code" type="text" placeholder="Ej. AA00B12345"
+              class="w-full bg-navy border border-cream/15 rounded-xl px-3.5 py-2.5 text-sm text-cream focus:outline-none focus:ring-2 focus:ring-tealStatus">
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-mutedText mb-1.5">Estado DS-160</label>
+            <select id="fDs160Status" class="w-full bg-navy border border-cream/15 rounded-xl px-3.5 py-2.5 text-sm text-cream focus:outline-none focus:ring-2 focus:ring-tealStatus">
+              <option value="enviado">Enviado</option>
+              <option value="borrador">Borrador</option>
+              <option value="no_iniciado">No iniciado</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
+          <div>
+            <label class="block text-xs font-medium text-mutedText mb-1.5">Fecha de Cita *</label>
+            <input required id="fAppointmentDate" type="date"
+              class="w-full bg-navy border border-cream/15 rounded-xl px-3.5 py-2.5 text-sm text-cream focus:outline-none focus:ring-2 focus:ring-tealStatus">
+          </div>
+          <label class="flex items-center gap-2.5 bg-navy border border-cream/15 rounded-xl px-3.5 py-2.5 cursor-pointer select-none">
+            <input id="fMrvPaid" type="checkbox" class="w-4 h-4 accent-tealStatus rounded">
+            <span class="text-sm text-cream">Pago MRV conciliado</span>
+          </label>
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-mutedText mb-1.5">Estado Inicial</label>
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+            <label class="cursor-pointer">
+              <input type="radio" name="fStatus" value="approved" class="peer sr-only">
+              <div class="text-center py-2.5 px-1 rounded-xl border border-cream/15 bg-navy text-xs peer-checked:bg-tealStatus/25 peer-checked:border-tealStatus peer-checked:text-cream transition">
+                😊 Aprobado
+              </div>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="fStatus" value="process" checked class="peer sr-only">
+              <div class="text-center py-2.5 px-1 rounded-xl border border-cream/15 bg-navy text-xs peer-checked:bg-amberStatus/25 peer-checked:border-amberStatus peer-checked:text-cream transition">
+                😪 Proceso
+              </div>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="fStatus" value="advance" class="peer sr-only">
+              <div class="text-center py-2.5 px-1 rounded-xl border border-cream/15 bg-navy text-xs peer-checked:bg-advanceBlue/25 peer-checked:border-advanceBlue peer-checked:text-cream transition">
+                ⏩ Adelanto
+              </div>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="fStatus" value="urgent" class="peer sr-only">
+              <div class="text-center py-2.5 px-1 rounded-xl border border-cream/15 bg-navy text-xs peer-checked:bg-urgentOrange/25 peer-checked:border-urgentOrange peer-checked:text-cream transition">
+                🚨 Urgente
+              </div>
+            </label>
+            <label class="cursor-pointer col-span-2 sm:col-span-1">
+              <input type="radio" name="fStatus" value="denied" class="peer sr-only">
+              <div class="text-center py-2.5 px-1 rounded-xl border border-cream/15 bg-navy text-xs peer-checked:bg-terracotta/25 peer-checked:border-terracotta peer-checked:text-cream transition">
+                😡 Negado
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <div class="pt-3 flex items-center justify-end gap-2.5">
+          <button type="button" id="cancelModalBtn" class="px-4 py-2.5 rounded-xl text-sm text-mutedText hover:text-cream transition cursor-pointer">
+            Cancelar
+          </button>
+          <button type="submit" class="bg-cream hover:bg-amberStatus text-navy font-semibold text-sm px-5 py-2.5 rounded-xl shadow-lg transition cursor-pointer">
+            Guardar Cliente
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Minimalist Footer -->
+  <footer class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 text-center text-xs text-mutedText/70">
+    Visa Lorena · Datos guardados localmente en tu navegador
+  </footer>
+
+  <script>
+    const STORAGE_KEY = 'visa_lorena_data_v1';
+    const MONTHS = [
+      'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
+      'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'
+    ];
+    const MONTHS_SHORT = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+
+    // Realistic initial sample data (relative to 2026)
+    const DEFAULT_DATA = [
+      {
+        id: 'h1',
+        household: 'Familia Pérez',
+        country: 'EE. UU.',
+        visaType: 'B1/B2 Turismo',
+        contactType: 'cliente_activo',
+        adults: 2,
+        minors: 2,
+        ds160Code: 'AA00E48291',
+        ds160Status: 'enviado',
+        ds160Completed: 4,
+        mrvPaid: true,
+        appointmentDate: '2026-01-18',
+        status: 'approved'
+      },
+      {
+        id: 'h2',
+        household: 'Carolina Gómez',
+        country: 'Canadá',
+        visaType: 'Turismo / Visitante',
+        contactType: 'cliente_activo',
+        adults: 1,
+        minors: 0,
+        ds160Code: 'CAN-90821',
+        ds160Status: 'enviado',
+        ds160Completed: 1,
+        mrvPaid: true,
+        appointmentDate: '2026-02-11',
+        status: 'approved'
+      },
+      {
+        id: 'h3',
+        household: 'Familia Restrepo',
+        country: 'EE. UU.',
+        visaType: 'B1/B2 Renovación',
+        contactType: 'cliente_activo',
+        adults: 2,
+        minors: 1,
+        ds160Code: 'AA00F11904',
+        ds160Status: 'enviado',
+        ds160Completed: 2,
+        mrvPaid: true,
+        appointmentDate: '2026-03-22',
+        status: 'process'
+      },
+      {
+        id: 'h4',
+        household: 'Andrés Salgado',
+        country: 'EE. UU.',
+        visaType: 'B1/B2 Turismo',
+        contactType: 'cliente_activo',
+        adults: 1,
+        minors: 0,
+        ds160Code: 'AA00G77312',
+        ds160Status: 'enviado',
+        ds160Completed: 1,
+        mrvPaid: true,
+        appointmentDate: '2026-04-09',
+        status: 'denied'
+      },
+      {
+        id: 'h5',
+        household: 'Familia López',
+        country: 'Canadá',
+        visaType: 'Turismo Familiar',
+        contactType: 'cliente_activo',
+        adults: 2,
+        minors: 2,
+        ds160Code: 'CAN-11204',
+        ds160Status: 'enviado',
+        ds160Completed: 4,
+        mrvPaid: true,
+        appointmentDate: '2026-05-14',
+        status: 'approved'
+      },
+      {
+        id: 'h6',
+        household: 'Valentina Duque',
+        country: 'EE. UU.',
+        visaType: 'F1 Estudiante',
+        contactType: 'cliente_activo',
+        adults: 1,
+        minors: 0,
+        ds160Code: 'AA00H55981',
+        ds160Status: 'borrador',
+        ds160Completed: 0,
+        mrvPaid: true,
+        appointmentDate: '2026-12-26',
+        status: 'urgent'
+      },
+      {
+        id: 'h7',
+        household: 'Familia Ramírez',
+        country: 'EE. UU.',
+        visaType: 'B1/B2 Turismo',
+        contactType: 'prospecto',
+        adults: 2,
+        minors: 1,
+        ds160Code: '',
+        ds160Status: 'no_iniciado',
+        ds160Completed: 0,
+        mrvPaid: false,
+        appointmentDate: '2027-01-15',
+        status: 'process'
+      },
+      {
+        id: 'h8',
+        household: 'Mateo & Sofía',
+        country: 'EE. UU.',
+        visaType: 'B1/B2 Turismo',
+        contactType: 'cliente_activo',
+        adults: 2,
+        minors: 0,
+        ds160Code: 'AA00J88210',
+        ds160Status: 'borrador',
+        ds160Completed: 1,
+        mrvPaid: true,
+        appointmentDate: '2026-12-31',
+        status: 'advance'
+      }
+    ];
+
+    let clients = [];
+    let selectedMonth = 'ALL'; // 'ALL' or 0..11
+    let activeTab = 'agenda';
+
+    // Load & Save helpers
+    function loadClients() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          clients = JSON.parse(raw);
+        } else {
+          clients = [...DEFAULT_DATA];
+          saveClients();
+        }
+      } catch (e) {
+        clients = [...DEFAULT_DATA];
+      }
+    }
+
+    function saveClients() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(clients));
+      } catch (e) {
+        // Ignore storage quota errors
+      }
+    }
+
+    function showToast(message, icon = '✨') {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastMessage').textContent = message;
+      document.getElementById('toastIcon').textContent = icon;
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 2600);
+    }
+
+    function getMonthIndex(dateStr) {
+      if (!dateStr) return 0;
+      const parts = dateStr.split('-');
+      return Math.max(0, Math.min(11, parseInt(parts[1], 10) - 1));
+    }
+
+    function formatDateEs(dateStr) {
+      if (!dateStr) return 'Sin fecha';
+      const [y, m, d] = dateStr.split('-');
+      return `${parseInt(d, 10)} ${MONTHS_SHORT[parseInt(m, 10) - 1]} ${y}`;
+    }
+
+    function daysUntil(dateStr) {
+      const now = new Date();
+      now.setHours(0, 0, 0, 0);
+      const target = new Date(dateStr + 'T00:00:00');
+      return Math.round((target - now) / (1000 * 60 * 60 * 24));
+    }
+
+    // Semaphore logic
+    function getSemaphore(c) {
+      const days = daysUntil(c.appointmentDate);
+      if (c.status === 'approved') {
+        return { label: 'Aprobado', colorClass: 'bg-tealStatus/20 text-tealStatus border-tealStatus/40', dot: 'bg-tealStatus' };
+      }
+      if (c.status === 'denied') {
+        return { label: 'Negado', colorClass: 'bg-terracotta/25 text-[#f09b96] border-terracotta/50', dot: 'bg-terracotta' };
+      }
+      if (c.status === 'urgent' || (c.ds160Status !== 'enviado' && days < 7)) {
+        return { label: 'Urgente', colorClass: 'bg-urgentOrange/25 text-[#f0a591] border-urgentOrange/50', dot: 'bg-urgentOrange' };
+      }
+      if (c.status === 'advance') {
+        return { label: 'Adelanto', colorClass: 'bg-advanceBlue/25 text-[#8ab7dc] border-advanceBlue/50', dot: 'bg-advanceBlue' };
+      }
+      if (c.ds160Status === 'borrador' || (days >= 7 && days <= 15)) {
+        return { label: 'Atención', colorClass: 'bg-amberStrong/20 text-amberStatus border-amberStatus/40', dot: 'bg-amberStrong' };
+      }
+      if (c.ds160Status === 'enviado' && c.mrvPaid && days > 15) {
+        return { label: 'En regla', colorClass: 'bg-tealStatus/20 text-tealStatus border-tealStatus/40', dot: 'bg-tealStatus' };
+      }
+      return { label: 'Pendiente', colorClass: 'bg-amberStrong/20 text-amberStatus border-amberStatus/40', dot: 'bg-amberStrong' };
+    }
+
+    // Populate month dropdown and pills
+    function renderMonthControls() {
+      const select = document.getElementById('headerMonthSelect');
+      select.innerHTML = `<option value="ALL">Todo el año</option>` +
+        MONTHS.map((m, i) => `<option value="${i}">${m}</option>`).join('');
+      select.value = selectedMonth;
+
+      const pills = document.getElementById('monthPills');
+      const allBtn = `<button data-month="ALL" class="month-pill shrink-0 px-3 py-1.5 rounded-xl text-xs font-medium transition cursor-pointer ${selectedMonth === 'ALL' ? 'bg-cream text-navy' : 'bg-slateCard text-mutedText hover:text-cream border border-cream/10'}">Todos</button>`;
+      const monthBtns = MONTHS_SHORT.map((m, i) =>
+        `<button data-month="${i}" class="month-pill shrink-0 px-3 py-1.5 rounded-xl text-xs font-medium transition cursor-pointer ${selectedMonth === String(i) ? 'bg-cream text-navy' : 'bg-slateCard text-mutedText hover:text-cream border border-cream/10'}">${m}</button>`
+      ).join('');
+      pills.innerHTML = allBtn + monthBtns;
+
+      pills.querySelectorAll('.month-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectedMonth = btn.dataset.month;
+          renderAll();
+        });
+      });
+    }
+
+    function getFilteredClients() {
+      const q = (document.getElementById('searchInput').value || '').toLowerCase().trim();
+      return clients
+        .filter(c => selectedMonth === 'ALL' || String(getMonthIndex(c.appointmentDate)) === selectedMonth)
+        .filter(c => !q ||
+          c.household.toLowerCase().includes(q) ||
+          (c.ds160Code && c.ds160Code.toLowerCase().includes(q)) ||
+          c.country.toLowerCase().includes(q) ||
+          c.visaType.toLowerCase().includes(q)
+        )
+        .sort((a, b) => a.appointmentDate.localeCompare(b.appointmentDate));
+    }
+
+    // Update Hero Donut Chart & KPIs
+    function renderSummary() {
+      const list = selectedMonth === 'ALL'
+        ? clients
+        : clients.filter(c => String(getMonthIndex(c.appointmentDate)) === selectedMonth);
+
+      const total = list.length;
+      const approved = list.filter(c => c.status === 'approved').length;
+      const process = list.filter(c => c.status === 'process').length;
+      const advance = list.filter(c => c.status === 'advance').length;
+      const urgent = list.filter(c => c.status === 'urgent').length;
+      const denied = list.filter(c => c.status === 'denied').length;
+
+      const adults = list.reduce((acc, c) => acc + (Number(c.adults) || 0), 0);
+      const minors = list.reduce((acc, c) => acc + (Number(c.minors) || 0), 0);
+      const totalPeople = adults + minors;
+
+      document.getElementById('donutScopeLabel').textContent =
+        selectedMonth === 'ALL' ? 'Total Anual' : MONTHS[parseInt(selectedMonth, 10)];
+      document.getElementById('donutTotalCount').textContent = total;
+      document.getElementById('donutTotalSub').textContent = total === 1 ? 'familia / caso' : 'familias / casos';
+
+      document.getElementById('kpiApproved').textContent = approved;
+      document.getElementById('kpiProcess').textContent = process;
+      document.getElementById('kpiAdvance').textContent = advance;
+      document.getElementById('kpiUrgent').textContent = urgent;
+      document.getElementById('kpiDenied').textContent = denied;
+      document.getElementById('kpiTotalPeople').textContent = totalPeople;
+      document.getElementById('kpiPeopleBreakdown').textContent = `${adults} adultos · ${minors} menores`;
+
+      // SVG Donut geometry (r = 78 -> circumference = 2 * PI * 78 ≈ 490.088)
+      const C = 2 * Math.PI * 78;
+      const pApp = total ? (approved / total) * 100 : 0;
+      const pPro = total ? (process / total) * 100 : 0;
+      const pAdv = total ? (advance / total) * 100 : 0;
+      const pUrg = total ? (urgent / total) * 100 : 0;
+      const pDen = total ? (denied / total) * 100 : 0;
+
+      document.getElementById('pctApproved').textContent = `${Math.round(pApp)}%`;
+      document.getElementById('pctProcess').textContent = `${Math.round(pPro)}%`;
+      document.getElementById('pctAdvance').textContent = `${Math.round(pAdv)}%`;
+      document.getElementById('pctUrgent').textContent = `${Math.round(pUrg)}%`;
+      document.getElementById('pctDenied').textContent = `${Math.round(pDen)}%`;
+
+      const lenApp = total ? (approved / total) * C : 0;
+      const lenPro = total ? (process / total) * C : 0;
+      const lenAdv = total ? (advance / total) * C : 0;
+      const lenUrg = total ? (urgent / total) * C : 0;
+      const lenDen = total ? (denied / total) * C : 0;
+
+      const segApp = document.getElementById('segApproved');
+      const segPro = document.getElementById('segProcess');
+      const segAdv = document.getElementById('segAdvance');
+      const segUrg = document.getElementById('segUrgent');
+      const segDen = document.getElementById('segDenied');
+
+      let offset = 0;
+      segApp.setAttribute('stroke-dasharray', `${lenApp} ${C}`);
+      segApp.setAttribute('stroke-dashoffset', `${-offset}`);
+      offset += lenApp;
+
+      segPro.setAttribute('stroke-dasharray', `${lenPro} ${C}`);
+      segPro.setAttribute('stroke-dashoffset', `${-offset}`);
+      offset += lenPro;
+
+      segAdv.setAttribute('stroke-dasharray', `${lenAdv} ${C}`);
+      segAdv.setAttribute('stroke-dashoffset', `${-offset}`);
+      offset += lenAdv;
+
+      segUrg.setAttribute('stroke-dasharray', `${lenUrg} ${C}`);
+      segUrg.setAttribute('stroke-dashoffset', `${-offset}`);
+      offset += lenUrg;
+
+      segDen.setAttribute('stroke-dasharray', `${lenDen} ${C}`);
+      segDen.setAttribute('stroke-dashoffset', `${-offset}`);
+    }
+
+    // Update Client Status in 1 click
+    window.setClientStatus = function(id, newStatus) {
+      const idx = clients.findIndex(c => c.id === id);
+      if (idx === -1) return;
+      clients[idx].status = newStatus;
+      saveClients();
+      renderAll();
+      const map = {
+        approved: ['Marcado como Aprobado', '😊'],
+        process: ['Marcado En Proceso', '😪'],
+        advance: ['Marcado para Adelanto', '⏩'],
+        urgent: ['Marcado como Urgente', '🚨'],
+        denied: ['Marcado como Negado', '😡']
+      };
+      showToast(map[newStatus][0], map[newStatus][1]);
+    };
+
+    window.deleteClient = function(id) {
+      clients = clients.filter(c => c.id !== id);
+      saveClients();
+      renderAll();
+      showToast('Registro eliminado', '🗑️');
+    };
+
+    // Render View 1: Agenda y Clientes
+    function renderAgenda() {
+      const container = document.getElementById('householdsList');
+      const list = getFilteredClients();
+
+      if (list.length === 0) {
+        container.innerHTML = `
+          <div class="bg-slateCard border border-cream/10 rounded-card p-10 text-center">
+            <p class="text-2xl mb-2">📭</p>
+            <p class="text-cream font-medium">No hay clientes para este filtro</p>
+            <p class="text-xs text-mutedText mt-1">Prueba seleccionando otro mes o agrega un nuevo cliente.</p>
+          </div>`;
+        return;
+      }
+
+      container.innerHTML = list.map(c => {
+        const totalMembers = (Number(c.adults) || 0) + (Number(c.minors) || 0);
+        const sem = getSemaphore(c);
+        const isProspect = c.contactType === 'prospecto';
+        const dsCompleted = c.ds160Status === 'enviado' ? totalMembers : Math.min(c.ds160Completed || 0, totalMembers);
+
+        return `
+        <article class="bg-slateCard hover:bg-slateElevated/90 border border-cream/10 rounded-card p-4 sm:p-5 transition flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <!-- Left Info -->
+          <div class="space-y-1.5">
+            <div class="flex flex-wrap items-center gap-2">
+              <h3 class="text-base font-semibold text-cream">${c.household}</h3>
+              <span class="text-xs font-medium bg-navy/80 text-cream px-2.5 py-0.5 rounded-full border border-cream/15">
+                ${totalMembers} ${totalMembers === 1 ? 'persona' : 'personas'}
+              </span>
+              <span class="text-[11px] px-2 py-0.5 rounded-full font-medium ${isProspect ? 'bg-amberStrong/15 text-amberStatus border border-amberStatus/30' : 'bg-tealStatus/15 text-tealStatus border border-tealStatus/30'}">
+                ${isProspect ? 'Prospecto' : 'Cliente Activo'}
+              </span>
+              <span class="inline-flex items-center gap-1.5 text-[11px] px-2.5 py-0.5 rounded-full border ${sem.colorClass}">
+                <span class="w-1.5 h-1.5 rounded-full ${sem.dot}"></span>
+                ${sem.label}
+              </span>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-mutedText">
+              <span>${c.country} · ${c.visaType}</span>
+              <span>Adultos: ${c.adults} / Menores: ${c.minors}</span>
+              <span>DS-160: <strong class="text-cream/90">${c.ds160Code || 'Sin código'}</strong> (${dsCompleted}/${totalMembers})</span>
+              <span>Cita: <strong class="text-cream/90">${formatDateEs(c.appointmentDate)}</strong></span>
+            </div>
+          </div>
+
+          <!-- Right Emoji Toggles + Delete -->
+          <div class="flex items-center justify-between lg:justify-end gap-2 pt-2 lg:pt-0 border-t lg:border-t-0 border-cream/10">
+            <div class="flex flex-wrap items-center gap-1 bg-navy/70 p-1 rounded-xl border border-cream/10">
+              <button onclick="setClientStatus('${c.id}', 'approved')" title="Aprobado"
+                class="w-8 h-8 sm:w-9 sm:h-9 rounded-lg text-sm sm:text-base flex items-center justify-center transition cursor-pointer ${c.status === 'approved' ? 'bg-tealStatus/30 ring-1 ring-tealStatus scale-105' : 'opacity-45 hover:opacity-100'}">
+                😊
+              </button>
+              <button onclick="setClientStatus('${c.id}', 'process')" title="En proceso"
+                class="w-8 h-8 sm:w-9 sm:h-9 rounded-lg text-sm sm:text-base flex items-center justify-center transition cursor-pointer ${c.status === 'process' ? 'bg-amberStatus/30 ring-1 ring-amberStatus scale-105' : 'opacity-45 hover:opacity-100'}">
+                😪
+              </button>
+              <button onclick="setClientStatus('${c.id}', 'advance')" title="Adelanto"
+                class="px-2 h-8 sm:h-9 rounded-lg text-xs font-medium flex items-center gap-1 transition cursor-pointer ${c.status === 'advance' ? 'bg-advanceBlue/30 ring-1 ring-advanceBlue text-cream scale-105' : 'opacity-50 text-mutedText hover:opacity-100 hover:text-cream'}">
+                <span>⏩</span><span class="hidden sm:inline">Adelanto</span>
+              </button>
+              <button onclick="setClientStatus('${c.id}', 'urgent')" title="Urgente"
+                class="px-2 h-8 sm:h-9 rounded-lg text-xs font-medium flex items-center gap-1 transition cursor-pointer ${c.status === 'urgent' ? 'bg-urgentOrange/30 ring-1 ring-urgentOrange text-cream scale-105' : 'opacity-50 text-mutedText hover:opacity-100 hover:text-cream'}">
+                <span>🚨</span><span class="hidden sm:inline">Urgente</span>
+              </button>
+              <button onclick="setClientStatus('${c.id}', 'denied')" title="Negado"
+                class="px-2 h-8 sm:h-9 rounded-lg text-xs font-medium flex items-center gap-1 transition cursor-pointer ${c.status === 'denied' ? 'bg-terracotta/30 ring-1 ring-terracotta text-cream scale-105' : 'opacity-50 text-mutedText hover:opacity-100 hover:text-cream'}">
+                <span>😡</span><span class="hidden sm:inline">Negado</span>
+              </button>
+            </div>
+            <button onclick="deleteClient('${c.id}')" title="Eliminar"
+              class="p-2 text-mutedText hover:text-[#f09b96] rounded-xl hover:bg-terracotta/15 transition cursor-pointer shrink-0">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M9 7h6m-7 0V5a1 1 0 011-1h4a1 1 0 011 1v2"/>
+              </svg>
+            </button>
+          </div>
+        </article>`;
+      }).join('');
+    }
+
+    // Render View 2: Reporte Mensual
+    function renderMonthlyReport() {
+      const tbody = document.getElementById('monthlyReportBody');
+      const rows = MONTHS.map((name, idx) => {
+        const list = clients.filter(c => getMonthIndex(c.appointmentDate) === idx);
+        const families = list.length;
+        const people = list.reduce((a, c) => a + (Number(c.adults) || 0) + (Number(c.minors) || 0), 0);
+        const app = list.filter(c => c.status === 'approved').length;
+        const pro = list.filter(c => c.status === 'process').length;
+        const adv = list.filter(c => c.status === 'advance').length;
+        const urg = list.filter(c => c.status === 'urgent').length;
+        const den = list.filter(c => c.status === 'denied').length;
+        const resolved = app + den;
+        const rate = resolved > 0 ? Math.round((app / resolved) * 100) : null;
+
+        return { name, families, people, app, pro, adv, urg, den, rate };
+      });
+
+      tbody.innerHTML = rows.map(r => `
+        <tr class="hover:bg-slateElevated/50 transition ${r.families === 0 ? 'opacity-45' : ''}">
+          <td class="py-3.5 px-5 font-medium text-cream">${r.name}</td>
+          <td class="py-3.5 px-4 text-center text-cream">${r.families}</td>
+          <td class="py-3.5 px-4 text-center text-mutedText">${r.people}</td>
+          <td class="py-3.5 px-4 text-center text-tealStatus font-semibold">${r.app}</td>
+          <td class="py-3.5 px-4 text-center text-amberStatus font-semibold">${r.pro}</td>
+          <td class="py-3.5 px-4 text-center text-[#8ab7dc] font-semibold">${r.adv}</td>
+          <td class="py-3.5 px-4 text-center text-[#f0a591] font-semibold">${r.urg}</td>
+          <td class="py-3.5 px-4 text-center text-[#f09b96] font-semibold">${r.den}</td>
+          <td class="py-3.5 px-5 text-right font-semibold ${r.rate === null ? 'text-mutedText' : 'text-cream'}">
+            ${r.rate === null ? '—' : r.rate + '%'}
+          </td>
+        </tr>`).join('');
+    }
+
+    // Render View 3: Balance Anual + SVG Bar Chart
+    function renderAnnualBalance() {
+      const families = clients.length;
+      const people = clients.reduce((a, c) => a + (Number(c.adults) || 0) + (Number(c.minors) || 0), 0);
+      const app = clients.filter(c => c.status === 'approved').length;
+      const pro = clients.filter(c => c.status === 'process').length;
+      const adv = clients.filter(c => c.status === 'advance').length;
+      const urg = clients.filter(c => c.status === 'urgent').length;
+      const den = clients.filter(c => c.status === 'denied').length;
+      const resolved = app + den;
+      const effectiveness = resolved > 0 ? Math.round((app / resolved) * 100) : 0;
+
+      document.getElementById('annualFamilies').textContent = families;
+      document.getElementById('annualPeople').textContent = people;
+      document.getElementById('annualEffectiveness').textContent = `${effectiveness}%`;
+      document.getElementById('annualApproved').textContent = app;
+      document.getElementById('annualProcess').textContent = pro;
+      document.getElementById('annualAdvance').textContent = adv;
+      document.getElementById('annualUrgent').textContent = urg;
+      document.getElementById('annualDenied').textContent = den;
+
+      const monthly = MONTHS_SHORT.map((label, idx) => {
+        const list = clients.filter(c => getMonthIndex(c.appointmentDate) === idx);
+        return {
+          label,
+          app: list.filter(c => c.status === 'approved').length,
+          pro: list.filter(c => c.status === 'process').length,
+          adv: list.filter(c => c.status === 'advance').length,
+          urg: list.filter(c => c.status === 'urgent').length,
+          den: list.filter(c => c.status === 'denied').length,
+          total: list.length
+        };
+      });
+
+      const maxVal = Math.max(1, ...monthly.map(m => m.total));
+      const chartHeight = 160;
+
+      const barsHtml = monthly.map(m => {
+        const hApp = (m.app / maxVal) * chartHeight;
+        const hPro = (m.pro / maxVal) * chartHeight;
+        const hAdv = (m.adv / maxVal) * chartHeight;
+        const hUrg = (m.urg / maxVal) * chartHeight;
+        const hDen = (m.den / maxVal) * chartHeight;
+        return `
+          <div class="flex flex-col items-center gap-2 min-w-[44px] flex-1">
+            <div class="h-[160px] w-7 sm:w-8 flex flex-col justify-end rounded-lg overflow-hidden bg-navy/60 border border-cream/5">
+              ${hDen > 0 ? `<div style="height:${hDen}px" class="w-full bg-terracotta transition-all" title="Negadas: ${m.den}"></div>` : ''}
+              ${hUrg > 0 ? `<div style="height:${hUrg}px" class="w-full bg-urgentOrange transition-all" title="Urgentes: ${m.urg}"></div>` : ''}
+              ${hAdv > 0 ? `<div style="height:${hAdv}px" class="w-full bg-advanceBlue transition-all" title="Adelanto: ${m.adv}"></div>` : ''}
+              ${hPro > 0 ? `<div style="height:${hPro}px" class="w-full bg-amberStatus transition-all" title="En proceso: ${m.pro}"></div>` : ''}
+              ${hApp > 0 ? `<div style="height:${hApp}px" class="w-full bg-tealStatus transition-all" title="Aprobadas: ${m.app}"></div>` : ''}
+            </div>
+            <span class="text-[11px] text-mutedText font-medium">${m.label}</span>
+          </div>`;
+      }).join('');
+
+      document.getElementById('annualBarChart').innerHTML =
+        `<div class="flex items-end justify-between gap-2 min-w-[520px]">${barsHtml}</div>`;
+    }
+
+    function renderAll() {
+      renderMonthControls();
+      renderSummary();
+      renderAgenda();
+      renderMonthlyReport();
+      renderAnnualBalance();
+    }
+
+    // Tabs switching
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeTab = btn.dataset.tab;
+        document.querySelectorAll('.tab-btn').forEach(b => {
+          b.classList.remove('bg-cream', 'text-navy', 'shadow');
+          b.classList.add('text-mutedText');
+        });
+        btn.classList.add('bg-cream', 'text-navy', 'shadow');
+        btn.classList.remove('text-mutedText');
+
+        ['agenda', 'mensual', 'anual'].forEach(t => {
+          document.getElementById(`view-${t}`).classList.toggle('hidden', t !== activeTab);
+        });
+      });
+    });
+
+    // Header month dropdown
+    document.getElementById('headerMonthSelect').addEventListener('change', (e) => {
+      selectedMonth = e.target.value;
+      renderAll();
+    });
+
+    // Search input
+    document.getElementById('searchInput').addEventListener('input', renderAgenda);
+
+    // Modal handlers
+    const modal = document.getElementById('clientModal');
+    const openModal = () => {
+      document.getElementById('fAppointmentDate').value = new Date().toISOString().split('T')[0];
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    };
+    const closeModal = () => {
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    };
+
+    document.getElementById('openModalBtn').addEventListener('click', openModal);
+    document.getElementById('closeModalBtn').addEventListener('click', closeModal);
+    document.getElementById('cancelModalBtn').addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+
+    // Submit form
+    document.getElementById('clientForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const status = document.querySelector('input[name="fStatus"]:checked').value;
+      const dsStatus = document.getElementById('fDs160Status').value;
+      const adults = parseInt(document.getElementById('fAdults').value, 10) || 1;
+      const minors = parseInt(document.getElementById('fMinors').value, 10) || 0;
+
+      const newClient = {
+        id: 'h_' + Date.now(),
+        household: document.getElementById('fHousehold').value.trim(),
+        country: document.getElementById('fCountry').value,
+        visaType: document.getElementById('fVisaType').value.trim(),
+        contactType: document.getElementById('fContactType').value,
+        adults,
+        minors,
+        ds160Code: document.getElementById('fDs160Code').value.trim(),
+        ds160Status: dsStatus,
+        ds160Completed: dsStatus === 'enviado' ? (adults + minors) : 0,
+        mrvPaid: document.getElementById('fMrvPaid').checked,
+        appointmentDate: document.getElementById('fAppointmentDate').value,
+        status
+      };
+
+      clients.unshift(newClient);
+      saveClients();
+      e.target.reset();
+      closeModal();
+      renderAll();
+      showToast(`Cliente "${newClient.household}" guardado`, '✅');
+    });
+
+    // Boot
+    loadClients();
+    renderAll();
+  </script>
+</body>
+</html>
