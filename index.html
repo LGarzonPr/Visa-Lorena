@@ -42,7 +42,6 @@
       font-family: 'Inter', sans-serif;
       -webkit-font-smoothing: antialiased;
     }
-    /* Custom subtle scrollbar */
     ::-webkit-scrollbar {
       width: 6px;
       height: 6px;
@@ -65,7 +64,6 @@
       from { opacity: 0; transform: translateY(6px); }
       to { opacity: 1; transform: translateY(0); }
     }
-    /* Hide scrollbar for horizontal month pills on mobile */
     .no-scrollbar::-webkit-scrollbar {
       display: none;
     }
@@ -77,7 +75,7 @@
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- Toast / Message Box (Never use alert/confirm) -->
+  <!-- Toast -->
   <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2 bg-slateElevated border border-cream/20 text-cream px-4 py-3 rounded-2xl shadow-2xl text-sm font-medium transition-all">
     <span id="toastIcon">✨</span>
     <span id="toastMessage">Acción completada</span>
@@ -86,10 +84,8 @@
   <!-- Header -->
   <header class="sticky top-0 z-30 bg-navy/90 backdrop-blur-md border-b border-cream/10">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-4">
-      <!-- Brand -->
       <div class="flex items-center gap-3">
         <div class="w-10 h-10 rounded-2xl bg-slateCard border border-cream/15 flex items-center justify-center shadow-inner">
-          <!-- Minimal Passport/Globe SVG -->
           <svg class="w-5 h-5 text-cream" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="12" cy="12" r="9"></circle>
             <path d="M3.6 9h16.8"></path>
@@ -104,7 +100,6 @@
         </div>
       </div>
 
-      <!-- Controls -->
       <div class="flex items-center gap-2 sm:gap-3">
         <div class="relative">
           <select id="headerMonthSelect" aria-label="Seleccionar mes"
@@ -148,7 +143,7 @@
       </button>
     </div>
 
-    <!-- Hero Summary Card (Expenses OK Donut Chart Aesthetic) -->
+    <!-- Hero Summary Card -->
     <section class="bg-slateCard border border-cream/10 rounded-card p-6 sm:p-8 shadow-xl shadow-black/20">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
 
@@ -156,32 +151,24 @@
         <div class="lg:col-span-5 flex flex-col items-center justify-center">
           <div class="relative w-56 h-56 sm:w-64 sm:h-64 flex items-center justify-center">
             <svg id="donutChart" viewBox="0 0 200 200" class="w-full h-full -rotate-90 transform">
-              <!-- Track Ring -->
               <circle cx="100" cy="100" r="78" fill="none" stroke="#19222E" stroke-width="22" />
-              <!-- Approved Segment (#739398) -->
               <circle id="segApproved" class="donut-segment" cx="100" cy="100" r="78" fill="none"
                 stroke="#739398" stroke-width="22" stroke-linecap="butt" stroke-dasharray="0 490.09" stroke-dashoffset="0" />
-              <!-- In Process Segment (#E6D690) -->
               <circle id="segProcess" class="donut-segment" cx="100" cy="100" r="78" fill="none"
                 stroke="#E6D690" stroke-width="22" stroke-linecap="butt" stroke-dasharray="0 490.09" stroke-dashoffset="0" />
-              <!-- Adelanto Segment (#5B8FB9) -->
               <circle id="segAdvance" class="donut-segment" cx="100" cy="100" r="78" fill="none"
                 stroke="#5B8FB9" stroke-width="22" stroke-linecap="butt" stroke-dasharray="0 490.09" stroke-dashoffset="0" />
-              <!-- Urgent Segment (#E07A5F) -->
               <circle id="segUrgent" class="donut-segment" cx="100" cy="100" r="78" fill="none"
                 stroke="#E07A5F" stroke-width="22" stroke-linecap="butt" stroke-dasharray="0 490.09" stroke-dashoffset="0" />
-              <!-- Denied Segment (#B5221B) -->
               <circle id="segDenied" class="donut-segment" cx="100" cy="100" r="78" fill="none"
                 stroke="#B5221B" stroke-width="22" stroke-linecap="butt" stroke-dasharray="0 490.09" stroke-dashoffset="0" />
             </svg>
-            <!-- Center Ring Readout -->
             <div class="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
               <span id="donutScopeLabel" class="text-[11px] uppercase tracking-wider text-mutedText font-medium">Total Activo</span>
               <span id="donutTotalCount" class="text-4xl sm:text-5xl font-bold text-cream tracking-tight leading-none my-1">0</span>
               <span id="donutTotalSub" class="text-xs text-mutedText">familias / casos</span>
             </div>
           </div>
-          <!-- Donut Percentage Pills -->
           <div class="flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 mt-4 text-xs text-mutedText">
             <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-tealStatus inline-block"></span><span id="pctApproved">0%</span> Aprob.</span>
             <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amberStatus inline-block"></span><span id="pctProcess">0%</span> Proceso</span>
@@ -193,7 +180,6 @@
 
         <!-- Compact KPI Cards Grid -->
         <div class="lg:col-span-7 grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
-          <!-- KPI 1: Aprobados -->
           <div class="bg-slateElevated/80 border border-tealStatus/30 rounded-card p-4 sm:p-5 flex flex-col justify-between transition hover:border-tealStatus/60">
             <div class="flex items-center justify-between">
               <span class="text-xs sm:text-sm font-medium text-mutedText">Aprobados</span>
@@ -205,7 +191,6 @@
             </div>
           </div>
 
-          <!-- KPI 2: En proceso -->
           <div class="bg-slateElevated/80 border border-amberStatus/30 rounded-card p-4 sm:p-5 flex flex-col justify-between transition hover:border-amberStatus/60">
             <div class="flex items-center justify-between">
               <span class="text-xs sm:text-sm font-medium text-mutedText">En proceso</span>
@@ -217,7 +202,6 @@
             </div>
           </div>
 
-          <!-- KPI 3: Adelanto -->
           <div class="bg-slateElevated/80 border border-advanceBlue/35 rounded-card p-4 sm:p-5 flex flex-col justify-between transition hover:border-advanceBlue/70">
             <div class="flex items-center justify-between">
               <span class="text-xs sm:text-sm font-medium text-mutedText">Adelanto</span>
@@ -229,7 +213,6 @@
             </div>
           </div>
 
-          <!-- KPI 4: Urgentes -->
           <div class="bg-slateElevated/80 border border-urgentOrange/40 rounded-card p-4 sm:p-5 flex flex-col justify-between transition hover:border-urgentOrange/70">
             <div class="flex items-center justify-between">
               <span class="text-xs sm:text-sm font-medium text-mutedText">Urgentes</span>
@@ -241,7 +224,6 @@
             </div>
           </div>
 
-          <!-- KPI 5: Negados -->
           <div class="bg-slateElevated/80 border border-terracotta/40 rounded-card p-4 sm:p-5 flex flex-col justify-between transition hover:border-terracotta/70">
             <div class="flex items-center justify-between">
               <span class="text-xs sm:text-sm font-medium text-mutedText">Negados</span>
@@ -253,7 +235,6 @@
             </div>
           </div>
 
-          <!-- KPI 6: Total Personas -->
           <div class="bg-slateElevated/80 border border-cream/15 rounded-card p-4 sm:p-5 flex flex-col justify-between transition hover:border-cream/35">
             <div class="flex items-center justify-between">
               <span class="text-xs sm:text-sm font-medium text-mutedText">Total Personas</span>
@@ -284,26 +265,20 @@
 
     <!-- VIEW 1: Agenda y Clientes -->
     <section id="view-agenda" class="space-y-4 fade-in">
-      <!-- Month Filter Pills + Search -->
       <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
-        <div id="monthPills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
-          <!-- Injected by JS -->
-        </div>
+        <div id="monthPills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1"></div>
         <div class="flex items-center gap-2 shrink-0">
-          <div class="relative w-full md:w-56">
+          <div class="relative w-full md:w-64">
             <svg class="w-4 h-4 text-mutedText absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/>
             </svg>
-            <input id="searchInput" type="text" placeholder="Buscar familia o DS-160..."
+            <input id="searchInput" type="text" placeholder="Buscar familia, ciudad, red, referido..."
               class="w-full bg-slateCard border border-cream/15 rounded-xl pl-9 pr-3 py-2 text-xs sm:text-sm text-cream placeholder:text-mutedText/70 focus:outline-none focus:ring-2 focus:ring-tealStatus">
           </div>
         </div>
       </div>
 
-      <!-- Households List Container -->
-      <div id="householdsList" class="space-y-3">
-        <!-- Injected by JS -->
-      </div>
+      <div id="householdsList" class="space-y-3"></div>
     </section>
 
     <!-- VIEW 2: Reporte Mensual -->
@@ -330,9 +305,7 @@
                 <th class="py-3.5 px-5 font-medium text-right">Tasa Aprobación</th>
               </tr>
             </thead>
-            <tbody id="monthlyReportBody" class="divide-y divide-cream/10 text-sm">
-              <!-- Injected by JS -->
-            </tbody>
+            <tbody id="monthlyReportBody" class="divide-y divide-cream/10 text-sm"></tbody>
           </table>
         </div>
       </div>
@@ -340,7 +313,6 @@
 
     <!-- VIEW 3: Balance Anual -->
     <section id="view-anual" class="hidden space-y-5 fade-in">
-      <!-- Annual Consolidated KPIs -->
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         <div class="bg-slateCard border border-cream/10 rounded-card p-5">
           <p class="text-xs text-mutedText font-medium">Familias Atendidas</p>
@@ -370,7 +342,6 @@
         </div>
       </div>
 
-      <!-- Annual Monthly Bar Chart (SVG) -->
       <div class="bg-slateCard border border-cream/10 rounded-card p-6 shadow-xl shadow-black/20">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-6">
           <div>
@@ -385,9 +356,7 @@
             <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-terracotta"></span>Negadas</span>
           </div>
         </div>
-        <div id="annualBarChart" class="w-full overflow-x-auto pb-2">
-          <!-- Injected by JS -->
-        </div>
+        <div id="annualBarChart" class="w-full overflow-x-auto pb-2"></div>
       </div>
     </section>
 
@@ -396,7 +365,7 @@
   <!-- Modal: + Nuevo Cliente -->
   <div id="clientModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
     <div class="bg-slateCard border border-cream/15 rounded-card w-full max-w-lg max-h-[92vh] overflow-y-auto shadow-2xl">
-      <div class="sticky top-0 bg-slateCard border-b border-cream/10 px-6 py-4 flex items-center justify-between rounded-t-card">
+      <div class="sticky top-0 bg-slateCard border-b border-cream/10 px-6 py-4 flex items-center justify-between rounded-t-card z-10">
         <h3 class="text-lg font-semibold text-cream">Registrar Nuevo Cliente / Familia</h3>
         <button id="closeModalBtn" class="text-mutedText hover:text-cream p-1.5 rounded-lg transition cursor-pointer">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -409,6 +378,58 @@
         <div>
           <label class="block text-xs font-medium text-mutedText mb-1.5">Nombre del Titular o Familia *</label>
           <input required id="fHousehold" type="text" placeholder="Ej. Familia Morales"
+            class="w-full bg-navy border border-cream/15 rounded-xl px-3.5 py-2.5 text-sm text-cream focus:outline-none focus:ring-2 focus:ring-tealStatus">
+        </div>
+
+        <!-- Contacto, Ciudad y Redes Sociales -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-medium text-mutedText mb-1.5">Número de Teléfono *</label>
+            <input required id="fPhone" type="tel" placeholder="Ej. +57 300 123 4567"
+              class="w-full bg-navy border border-cream/15 rounded-xl px-3.5 py-2.5 text-sm text-cream focus:outline-none focus:ring-2 focus:ring-tealStatus">
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-mutedText mb-1.5">Ciudad *</label>
+            <input required id="fCity" type="text" placeholder="Ej. Medellín"
+              class="w-full bg-navy border border-cream/15 rounded-xl px-3.5 py-2.5 text-sm text-cream focus:outline-none focus:ring-2 focus:ring-tealStatus">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-medium text-mutedText mb-1.5">Correo Electrónico *</label>
+            <input required id="fEmail" type="email" placeholder="cliente@correo.com"
+              class="w-full bg-navy border border-cream/15 rounded-xl px-3.5 py-2.5 text-sm text-cream focus:outline-none focus:ring-2 focus:ring-tealStatus">
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-mutedText mb-1.5">Red Social (Solo una) *</label>
+            <select required id="fSocialNetwork"
+              class="w-full bg-navy border border-cream/15 rounded-xl px-3.5 py-2.5 text-sm text-cream focus:outline-none focus:ring-2 focus:ring-tealStatus">
+              <option value="Instagram">Instagram</option>
+              <option value="Facebook">Facebook</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-medium text-mutedText mb-1.5">Usuario / Enlace de Red Social</label>
+            <input id="fSocialHandle" type="text" placeholder="Ej. @familia.morales"
+              class="w-full bg-navy border border-cream/15 rounded-xl px-3.5 py-2.5 text-sm text-cream focus:outline-none focus:ring-2 focus:ring-tealStatus">
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-mutedText mb-1.5">Referido *</label>
+            <select id="fReferralApplies"
+              class="w-full bg-navy border border-cream/15 rounded-xl px-3.5 py-2.5 text-sm text-cream focus:outline-none focus:ring-2 focus:ring-tealStatus">
+              <option value="no_aplica">No aplica</option>
+              <option value="si_aplica">Sí aplica</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="referralWhoWrap" class="hidden">
+          <label class="block text-xs font-medium text-mutedText mb-1.5">Referido de quién *</label>
+          <input id="fReferralWho" type="text" placeholder="Nombre de quien refiere al cliente"
             class="w-full bg-navy border border-cream/15 rounded-xl px-3.5 py-2.5 text-sm text-cream focus:outline-none focus:ring-2 focus:ring-tealStatus">
         </div>
 
@@ -536,11 +557,17 @@
     ];
     const MONTHS_SHORT = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
 
-    // Realistic initial sample data (relative to 2026)
     const DEFAULT_DATA = [
       {
         id: 'h1',
         household: 'Familia Pérez',
+        phone: '+57 300 412 8890',
+        city: 'Medellín',
+        email: 'perez.familia@correo.com',
+        socialNetwork: 'Instagram',
+        socialHandle: '@familia.perez.med',
+        referralApplies: 'si_aplica',
+        referralWho: 'Carolina Gómez',
         country: 'EE. UU.',
         visaType: 'B1/B2 Turismo',
         contactType: 'cliente_activo',
@@ -556,6 +583,13 @@
       {
         id: 'h2',
         household: 'Carolina Gómez',
+        phone: '+57 311 509 3321',
+        city: 'El Peñol',
+        email: 'carolina.gomez@correo.com',
+        socialNetwork: 'Facebook',
+        socialHandle: 'Carolina Gómez',
+        referralApplies: 'no_aplica',
+        referralWho: '',
         country: 'Canadá',
         visaType: 'Turismo / Visitante',
         contactType: 'cliente_activo',
@@ -567,104 +601,21 @@
         mrvPaid: true,
         appointmentDate: '2026-02-11',
         status: 'approved'
-      },
-      {
-        id: 'h3',
-        household: 'Familia Restrepo',
-        country: 'EE. UU.',
-        visaType: 'B1/B2 Renovación',
-        contactType: 'cliente_activo',
-        adults: 2,
-        minors: 1,
-        ds160Code: 'AA00F11904',
-        ds160Status: 'enviado',
-        ds160Completed: 2,
-        mrvPaid: true,
-        appointmentDate: '2026-03-22',
-        status: 'process'
-      },
-      {
-        id: 'h4',
-        household: 'Andrés Salgado',
-        country: 'EE. UU.',
-        visaType: 'B1/B2 Turismo',
-        contactType: 'cliente_activo',
-        adults: 1,
-        minors: 0,
-        ds160Code: 'AA00G77312',
-        ds160Status: 'enviado',
-        ds160Completed: 1,
-        mrvPaid: true,
-        appointmentDate: '2026-04-09',
-        status: 'denied'
-      },
-      {
-        id: 'h5',
-        household: 'Familia López',
-        country: 'Canadá',
-        visaType: 'Turismo Familiar',
-        contactType: 'cliente_activo',
-        adults: 2,
-        minors: 2,
-        ds160Code: 'CAN-11204',
-        ds160Status: 'enviado',
-        ds160Completed: 4,
-        mrvPaid: true,
-        appointmentDate: '2026-05-14',
-        status: 'approved'
-      },
-      {
-        id: 'h6',
-        household: 'Valentina Duque',
-        country: 'EE. UU.',
-        visaType: 'F1 Estudiante',
-        contactType: 'cliente_activo',
-        adults: 1,
-        minors: 0,
-        ds160Code: 'AA00H55981',
-        ds160Status: 'borrador',
-        ds160Completed: 0,
-        mrvPaid: true,
-        appointmentDate: '2026-12-26',
-        status: 'urgent'
-      },
-      {
-        id: 'h7',
-        household: 'Familia Ramírez',
-        country: 'EE. UU.',
-        visaType: 'B1/B2 Turismo',
-        contactType: 'prospecto',
-        adults: 2,
-        minors: 1,
-        ds160Code: '',
-        ds160Status: 'no_iniciado',
-        ds160Completed: 0,
-        mrvPaid: false,
-        appointmentDate: '2027-01-15',
-        status: 'process'
-      },
-      {
-        id: 'h8',
-        household: 'Mateo & Sofía',
-        country: 'EE. UU.',
-        visaType: 'B1/B2 Turismo',
-        contactType: 'cliente_activo',
-        adults: 2,
-        minors: 0,
-        ds160Code: 'AA00J88210',
-        ds160Status: 'borrador',
-        ds160Completed: 1,
-        mrvPaid: true,
-        appointmentDate: '2026-12-31',
-        status: 'advance'
       }
     ];
 
     let clients = [];
-    let selectedMonth = 'ALL'; // 'ALL' or 0..11
+    let selectedMonth = 'ALL';
     let activeTab = 'agenda';
 
-    // Load & Save helpers
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
     function loadClients() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
@@ -682,9 +633,7 @@
     function saveClients() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(clients));
-      } catch (e) {
-        // Ignore storage quota errors
-      }
+      } catch (e) {}
     }
 
     function showToast(message, icon = '✨') {
@@ -719,7 +668,6 @@
       return Math.round((target - now) / (1000 * 60 * 60 * 24));
     }
 
-    // Semaphore logic
     function getSemaphore(c) {
       const days = daysUntil(c.appointmentDate);
       if (c.status === 'approved') {
@@ -743,7 +691,6 @@
       return { label: 'Pendiente', colorClass: 'bg-amberStrong/20 text-amberStatus border-amberStatus/40', dot: 'bg-amberStrong' };
     }
 
-    // Populate month dropdown and pills
     function renderMonthControls() {
       const select = document.getElementById('headerMonthSelect');
       select.innerHTML = `<option value="ALL">Todo el año</option>` +
@@ -770,15 +717,20 @@
       return clients
         .filter(c => selectedMonth === 'ALL' || String(getMonthIndex(c.appointmentDate)) === selectedMonth)
         .filter(c => !q ||
-          c.household.toLowerCase().includes(q) ||
-          (c.ds160Code && c.ds160Code.toLowerCase().includes(q)) ||
-          c.country.toLowerCase().includes(q) ||
-          c.visaType.toLowerCase().includes(q)
+          (c.household || '').toLowerCase().includes(q) ||
+          (c.ds160Code || '').toLowerCase().includes(q) ||
+          (c.country || '').toLowerCase().includes(q) ||
+          (c.visaType || '').toLowerCase().includes(q) ||
+          (c.city || '').toLowerCase().includes(q) ||
+          (c.email || '').toLowerCase().includes(q) ||
+          (c.phone || '').toLowerCase().includes(q) ||
+          (c.socialNetwork || '').toLowerCase().includes(q) ||
+          (c.socialHandle || '').toLowerCase().includes(q) ||
+          (c.referralWho || '').toLowerCase().includes(q)
         )
         .sort((a, b) => a.appointmentDate.localeCompare(b.appointmentDate));
     }
 
-    // Update Hero Donut Chart & KPIs
     function renderSummary() {
       const list = selectedMonth === 'ALL'
         ? clients
@@ -808,7 +760,6 @@
       document.getElementById('kpiTotalPeople').textContent = totalPeople;
       document.getElementById('kpiPeopleBreakdown').textContent = `${adults} adultos · ${minors} menores`;
 
-      // SVG Donut geometry (r = 78 -> circumference = 2 * PI * 78 ≈ 490.088)
       const C = 2 * Math.PI * 78;
       const pApp = total ? (approved / total) * 100 : 0;
       const pPro = total ? (process / total) * 100 : 0;
@@ -855,7 +806,6 @@
       segDen.setAttribute('stroke-dashoffset', `${-offset}`);
     }
 
-    // Update Client Status in 1 click
     window.setClientStatus = function(id, newStatus) {
       const idx = clients.findIndex(c => c.id === id);
       if (idx === -1) return;
@@ -879,7 +829,6 @@
       showToast('Registro eliminado', '🗑️');
     };
 
-    // Render View 1: Agenda y Clientes
     function renderAgenda() {
       const container = document.getElementById('householdsList');
       const list = getFilteredClients();
@@ -900,12 +849,19 @@
         const isProspect = c.contactType === 'prospecto';
         const dsCompleted = c.ds160Status === 'enviado' ? totalMembers : Math.min(c.ds160Completed || 0, totalMembers);
 
+        const socialLabel = c.socialNetwork
+          ? `${escapeHtml(c.socialNetwork)}${c.socialHandle ? ` (${escapeHtml(c.socialHandle)})` : ''}`
+          : 'Sin red';
+
+        const referralLabel = c.referralApplies === 'si_aplica'
+          ? `Referido por: ${escapeHtml(c.referralWho || 'Sí aplica')}`
+          : 'Referido: No aplica';
+
         return `
         <article class="bg-slateCard hover:bg-slateElevated/90 border border-cream/10 rounded-card p-4 sm:p-5 transition flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <!-- Left Info -->
           <div class="space-y-1.5">
             <div class="flex flex-wrap items-center gap-2">
-              <h3 class="text-base font-semibold text-cream">${c.household}</h3>
+              <h3 class="text-base font-semibold text-cream">${escapeHtml(c.household)}</h3>
               <span class="text-xs font-medium bg-navy/80 text-cream px-2.5 py-0.5 rounded-full border border-cream/15">
                 ${totalMembers} ${totalMembers === 1 ? 'persona' : 'personas'}
               </span>
@@ -919,14 +875,21 @@
             </div>
 
             <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-mutedText">
-              <span>${c.country} · ${c.visaType}</span>
+              <span>${escapeHtml(c.country)} · ${escapeHtml(c.visaType)}</span>
               <span>Adultos: ${c.adults} / Menores: ${c.minors}</span>
-              <span>DS-160: <strong class="text-cream/90">${c.ds160Code || 'Sin código'}</strong> (${dsCompleted}/${totalMembers})</span>
+              <span>DS-160: <strong class="text-cream/90">${escapeHtml(c.ds160Code || 'Sin código')}</strong> (${dsCompleted}/${totalMembers})</span>
               <span>Cita: <strong class="text-cream/90">${formatDateEs(c.appointmentDate)}</strong></span>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-cream/85 pt-0.5">
+              ${c.city ? `<span>📍 ${escapeHtml(c.city)}</span>` : ''}
+              ${c.phone ? `<span>📞 ${escapeHtml(c.phone)}</span>` : ''}
+              ${c.email ? `<span>✉️ ${escapeHtml(c.email)}</span>` : ''}
+              <span>📱 ${socialLabel}</span>
+              <span class="text-amberStatus">${referralLabel}</span>
             </div>
           </div>
 
-          <!-- Right Emoji Toggles + Delete -->
           <div class="flex items-center justify-between lg:justify-end gap-2 pt-2 lg:pt-0 border-t lg:border-t-0 border-cream/10">
             <div class="flex flex-wrap items-center gap-1 bg-navy/70 p-1 rounded-xl border border-cream/10">
               <button onclick="setClientStatus('${c.id}', 'approved')" title="Aprobado"
@@ -961,7 +924,6 @@
       }).join('');
     }
 
-    // Render View 2: Reporte Mensual
     function renderMonthlyReport() {
       const tbody = document.getElementById('monthlyReportBody');
       const rows = MONTHS.map((name, idx) => {
@@ -975,7 +937,6 @@
         const den = list.filter(c => c.status === 'denied').length;
         const resolved = app + den;
         const rate = resolved > 0 ? Math.round((app / resolved) * 100) : null;
-
         return { name, families, people, app, pro, adv, urg, den, rate };
       });
 
@@ -995,7 +956,6 @@
         </tr>`).join('');
     }
 
-    // Render View 3: Balance Anual + SVG Bar Chart
     function renderAnnualBalance() {
       const families = clients.length;
       const people = clients.reduce((a, c) => a + (Number(c.adults) || 0) + (Number(c.minors) || 0), 0);
@@ -1063,7 +1023,6 @@
       renderAnnualBalance();
     }
 
-    // Tabs switching
     document.querySelectorAll('.tab-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         activeTab = btn.dataset.tab;
@@ -1080,19 +1039,30 @@
       });
     });
 
-    // Header month dropdown
     document.getElementById('headerMonthSelect').addEventListener('change', (e) => {
       selectedMonth = e.target.value;
       renderAll();
     });
 
-    // Search input
     document.getElementById('searchInput').addEventListener('input', renderAgenda);
 
-    // Modal handlers
+    // Toggle referral input
+    const referralAppliesSelect = document.getElementById('fReferralApplies');
+    const referralWhoWrap = document.getElementById('referralWhoWrap');
+    const referralWhoInput = document.getElementById('fReferralWho');
+
+    function syncReferralField() {
+      const isYes = referralAppliesSelect.value === 'si_aplica';
+      referralWhoWrap.classList.toggle('hidden', !isYes);
+      referralWhoInput.required = isYes;
+      if (!isYes) referralWhoInput.value = '';
+    }
+    referralAppliesSelect.addEventListener('change', syncReferralField);
+
     const modal = document.getElementById('clientModal');
     const openModal = () => {
       document.getElementById('fAppointmentDate').value = new Date().toISOString().split('T')[0];
+      syncReferralField();
       modal.classList.remove('hidden');
       modal.classList.add('flex');
     };
@@ -1106,17 +1076,24 @@
     document.getElementById('cancelModalBtn').addEventListener('click', closeModal);
     modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
 
-    // Submit form
     document.getElementById('clientForm').addEventListener('submit', (e) => {
       e.preventDefault();
       const status = document.querySelector('input[name="fStatus"]:checked').value;
       const dsStatus = document.getElementById('fDs160Status').value;
       const adults = parseInt(document.getElementById('fAdults').value, 10) || 1;
       const minors = parseInt(document.getElementById('fMinors').value, 10) || 0;
+      const referralApplies = referralAppliesSelect.value;
 
       const newClient = {
         id: 'h_' + Date.now(),
         household: document.getElementById('fHousehold').value.trim(),
+        phone: document.getElementById('fPhone').value.trim(),
+        city: document.getElementById('fCity').value.trim(),
+        email: document.getElementById('fEmail').value.trim(),
+        socialNetwork: document.getElementById('fSocialNetwork').value,
+        socialHandle: document.getElementById('fSocialHandle').value.trim(),
+        referralApplies,
+        referralWho: referralApplies === 'si_aplica' ? referralWhoInput.value.trim() : '',
         country: document.getElementById('fCountry').value,
         visaType: document.getElementById('fVisaType').value.trim(),
         contactType: document.getElementById('fContactType').value,
@@ -1133,12 +1110,12 @@
       clients.unshift(newClient);
       saveClients();
       e.target.reset();
+      syncReferralField();
       closeModal();
       renderAll();
       showToast(`Cliente "${newClient.household}" guardado`, '✅');
     });
 
-    // Boot
     loadClients();
     renderAll();
   </script>
